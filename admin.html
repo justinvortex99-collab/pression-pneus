@@ -1,72 +1,68 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8">
-  <title>Admin - Pression Pneus</title>
+<meta charset="UTF-8">
+<title>Admin - Pression Pneus</title>
+<style>
+body { font-family: Arial; max-width: 800px; margin: auto; }
+h1,h3 { text-align: center; }
+.train { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
+label { display: inline-block; width: 120px; }
+input { margin-bottom: 5px; }
+button { padding: 10px 20px; font-size: 16px; }
+</style>
 </head>
 <body>
-  <h1>Admin - Saisie Courses</h1>
+<h1>Admin - Saisie Courses</h1>
 
-  <label>Numéro de course :</label>
-  <input type="number" id="NuméroCourse"><br><br>
+<label>Numéro de voiture :</label>
+<input type="number" id="NuméroVoiture"><br><br>
 
-  <h3>AVD</h3>
-  Emplacement : <input value="AVD" disabled><br>
-  Set : <input id="AVD_set"><br>
-  Pression : <input type="number" step="0.1" id="AVD_Pression"><br>
-  Chauffe : <input type="time" id="AVD_HeureChauffe"><br><br>
+<div id="trainsContainer"></div>
+<button onclick="ajouterTrain()">Ajouter un train</button><br><br>
+<button onclick="envoyerCourses()">Envoyer à Google Sheet</button>
 
-  <h3>AVG</h3>
-  Emplacement : <input value="AVG" disabled><br>
-  Set : <input id="AVG_set"><br>
-  Pression : <input type="number" step="0.1" id="AVG_Pression"><br>
-  Chauffe : <input type="time" id="AVG_HeureChauffe"><br><br>
+<script>
+let trains = [];
+function ajouterTrain() {
+  const container = document.getElementById("trainsContainer");
+  const trainNum = trains.length + 1;
+  const div = document.createElement("div");
+  div.className = "train";
+  div.innerHTML = `
+    <h3>Train ${trainNum}</h3>
+    ${["AVD","AVG","ARD","ARG"].map(e=>`
+      <label>${e} Set:</label> <input id="${e}_set_${trainNum}"><br>
+      <label>${e} Pression:</label> <input type="number" step="0.1" id="${e}_pression_${trainNum}"><br>
+      <label>${e} Chauffe:</label> <input type="time" id="${e}_chauffe_${trainNum}"><br><br>
+    `).join("")}
+  `;
+  container.appendChild(div);
+  trains.push(trainNum);
+}
 
-  <h3>ARD</h3>
-  Emplacement : <input value="ARD" disabled><br>
-  Set : <input id="ARD_set"><br>
-  Pression : <input type="number" step="0.1" id="ARD_Pression"><br>
-  Chauffe : <input type="time" id="ARD_HeureChauffe"><br><br>
+function envoyerCourses() {
+  const NuméroVoiture = document.getElementById("NuméroVoiture").value;
+  const data = trains.map(trainNum=>{
+    const train = {NuméroVoiture, Train: trainNum};
+    ["AVD","AVG","ARD","ARG"].forEach(e=>{
+      train[e] = {
+        Set: document.getElementById(`${e}_set_${trainNum}`).value,
+        Pression: document.getElementById(`${e}_pression_${trainNum}`).value,
+        HeureChauffe: document.getElementById(`${e}_chauffe_${trainNum}`).value
+      }
+    });
+    return train;
+  });
 
-  <h3>ARG</h3>
-  Emplacement : <input value="ARG" disabled><br>
-  Set : <input id="ARG_set"><br>
-  Pression : <input type="number" step="0.1" id="ARG_Pression"><br>
-  Chauffe : <input type="time" id="ARG_HeureChauffe"><br><br>
-
-  <button onclick="enregistrerCourse()">Enregistrer</button>
-
-  <script>
-    function enregistrerCourse() {
-      const course = {
-        "NuméroCourse": parseInt(document.getElementById("NuméroCourse").value),
-        "AVD": {
-          "Set": document.getElementById("AVD_set").value,
-          "Pression": parseFloat(document.getElementById("AVD_Pression").value),
-          "HeureChauffe": document.getElementById("AVD_HeureChauffe").value
-        },
-        "AVG": {
-          "Set": document.getElementById("AVG_set").value,
-          "Pression": parseFloat(document.getElementById("AVG_Pression").value),
-          "HeureChauffe": document.getElementById("AVG_HeureChauffe").value
-        },
-        "ARD": {
-          "Set": document.getElementById("ARD_set").value,
-          "Pression": parseFloat(document.getElementById("ARD_Pression").value),
-          "HeureChauffe": document.getElementById("ARD_HeureChauffe").value
-        },
-        "ARG": {
-          "Set": document.getElementById("ARG_set").value,
-          "Pression": parseFloat(document.getElementById("ARG_Pression").value),
-          "HeureChauffe": document.getElementById("ARG_HeureChauffe").value
-        }
-      };
-
-      let courses = JSON.parse(localStorage.getItem("courses") || "[]");
-      courses.push(course);
-      localStorage.setItem("courses", JSON.stringify(courses));
-      alert("Course enregistrée !");
-    }
-  </script>
+  fetch(https://script.google.com/macros/s/AKfycbwBEFLJ-BVArof3vqepeNOOtF5WDUk19D2EF6efvZdvVmcZIxz3Uxwrkz4461CmdjWU/exec, {  // remplace par ton URL Apps Script
+    method: "POST",
+    body: JSON.stringify(data)
+  })
+  .then(r=>r.text())
+  .then(t=>alert("Données envoyées !"))
+  .catch(e=>alert("Erreur : "+e));
+}
+</script>
 </body>
 </html>

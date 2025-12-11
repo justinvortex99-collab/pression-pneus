@@ -1,28 +1,45 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8">
-  <title>Course - Pression Pneus</title>
+<meta charset="UTF-8">
+<title>Course - Pression Pneus</title>
+<style>
+body { font-family: Arial; max-width:900px; margin:auto; }
+h1 { text-align:center; }
+table { border-collapse: collapse; width: 100%; margin-bottom:20px;}
+th,td { border:1px solid #ccc; padding:8px; text-align:center;}
+th { background:#333; color:white; }
+</style>
 </head>
 <body>
-  <h1>Course en cours</h1>
-  <div id="content"></div>
+<h1>Course en cours</h1>
+<div id="content"></div>
 
-  <script>
-    const courses = JSON.parse(localStorage.getItem("courses") || "[]");
+<script>
+const sheetCSVUrl = https://docs.google.com/spreadsheets/d/1-zpMuzN0qwYZbRjA3TTjXrx3sa70I1AVTEXwSSbx1kU/edit?usp=sharing; // URL CSV de la Google Sheet
 
-    if (courses.length === 0) {
-      document.getElementById("content").innerHTML = "Aucune course enregistrée.";
-    } else {
-      const course = courses[courses.length - 1];
-      document.getElementById("content").innerHTML = `
-        <h2>Course ${course.NuméroCourse}</h2>
-        <h3>AVD</h3>Emplacement: AVD | Set: ${course.AVD.Set} | Pression: ${course.AVD.Pression} bar | Chauffe: ${course.AVD.HeureChauffe}<br>
-        <h3>AVG</h3>Emplacement: AVG | Set: ${course.AVG.Set} | Pression: ${course.AVG.Pression} bar | Chauffe: ${course.AVG.HeureChauffe}<br>
-        <h3>ARD</h3>Emplacement: ARD | Set: ${course.ARD.Set} | Pression: ${course.ARD.Pression} bar | Chauffe: ${course.ARD.HeureChauffe}<br>
-        <h3>ARG</h3>Emplacement: ARG | Set: ${course.ARG.Set} | Pression: ${course.ARG.Pression} bar | Chauffe: ${course.ARG.HeureChauffe}<br>
-      `;
-    }
-  </script>
-</body>
-</html>
+fetch(sheetCSVUrl)
+.then(r=>r.text())
+.then(text=>{
+  const lines = text.split("\n").filter(l=>l);
+  if(lines.length<2){ document.getElementById("content").innerHTML="Aucune course."; return;}
+  const headers = lines[0].split(",");
+  const data = lines.slice(1).map(l=>{
+    const vals = l.split(",");
+    const obj = {};
+    headers.forEach((h,i)=> obj[h.trim()]=vals[i].trim());
+    return obj;
+  });
+
+  const voitures = [...new Set(data.map(d=>d.NuméroVoiture))];
+  let html = "";
+  voitures.forEach(v=>{
+    html += `<h2>Voiture ${v}</h2><table><tr><th>Train</th><th>Emplacement</th><th>Set</th><th>Pression</th><th>HeureChauffe</th></tr>`;
+    data.filter(d=>d.NuméroVoiture==v).forEach(d=>{
+      html += `<tr><td>${d.Train}</td><td>${d.Emplacement}</td><td>${d.Set}</td><td>${d.Pression}</td><td>${d.HeureChauffe}</td></tr>`;
+    });
+    html += "</table>";
+  });
+  document.getElementById("content").innerHTML = html;
+})
+.catch(e=>document.getEle
