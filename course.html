@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Course - Pression Pneus</title>
+</head>
+<body>
+  <h1>Course en cours</h1>
+  <div id="content"></div>
+
+  <script>
+    const courses = JSON.parse(localStorage.getItem("courses") || "[]");
+
+    if (courses.length === 0) {
+      document.getElementById("content").innerHTML = "Aucune course enregistrée.";
+    } else {
+      const course = courses[courses.length - 1];
+      document.getElementById("content").innerHTML = `
+        <h2>Course ${course.NuméroCourse}</h2>
+        <h3>AVD</h3>Emplacement: AVD | Set: ${course.AVD.Set} | Pression: ${course.AVD.Pression} bar | Chauffe: ${course.AVD.HeureChauffe}<br>
+        <h3>AVG</h3>Emplacement: AVG | Set: ${course.AVG.Set} | Pression: ${course.AVG.Pression} bar | Chauffe: ${course.AVG.HeureChauffe}<br>
+        <h3>ARD</h3>Emplacement: ARD | Set: ${course.ARD.Set} | Pression: ${course.ARD.Pression} bar | Chauffe: ${course.ARD.HeureChauffe}<br>
+        <h3>ARG</h3>Emplacement: ARG | Set: ${course.ARG.Set} | Pression: ${course.ARG.Pression} bar | Chauffe: ${course.ARG.HeureChauffe}<br>
+      `;
+    }
+  </script>
+</body>
+</html>

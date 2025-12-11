@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Admin - Pression Pneus</title>
+</head>
+<body>
+  <h1>Admin - Saisie Courses</h1>
+
+  <label>Numéro de course :</label>
+  <input type="number" id="NuméroCourse"><br><br>
+
+  <h3>AVD</h3>
+  Emplacement : <input value="AVD" disabled><br>
+  Set : <input id="AVD_set"><br>
+  Pression : <input type="number" step="0.1" id="AVD_Pression"><br>
+  Chauffe : <input type="time" id="AVD_HeureChauffe"><br><br>
+
+  <h3>AVG</h3>
+  Emplacement : <input value="AVG" disabled><br>
+  Set : <input id="AVG_set"><br>
+  Pression : <input type="number" step="0.1" id="AVG_Pression"><br>
+  Chauffe : <input type="time" id="AVG_HeureChauffe"><br><br>
+
+  <h3>ARD</h3>
+  Emplacement : <input value="ARD" disabled><br>
+  Set : <input id="ARD_set"><br>
+  Pression : <input type="number" step="0.1" id="ARD_Pression"><br>
+  Chauffe : <input type="time" id="ARD_HeureChauffe"><br><br>
+
+  <h3>ARG</h3>
+  Emplacement : <input value="ARG" disabled><br>
+  Set : <input id="ARG_set"><br>
+  Pression : <input type="number" step="0.1" id="ARG_Pression"><br>
+  Chauffe : <input type="time" id="ARG_HeureChauffe"><br><br>
+
+  <button onclick="enregistrerCourse()">Enregistrer</button>
+
+  <script>
+    function enregistrerCourse() {
+      const course = {
+        "NuméroCourse": parseInt(document.getElementById("NuméroCourse").value),
+        "AVD": {
+          "Set": document.getElementById("AVD_set").value,
+          "Pression": parseFloat(document.getElementById("AVD_Pression").value),
+          "HeureChauffe": document.getElementById("AVD_HeureChauffe").value
+        },
+        "AVG": {
+          "Set": document.getElementById("AVG_set").value,
+          "Pression": parseFloat(document.getElementById("AVG_Pression").value),
+          "HeureChauffe": document.getElementById("AVG_HeureChauffe").value
+        },
+        "ARD": {
+          "Set": document.getElementById("ARD_set").value,
+          "Pression": parseFloat(document.getElementById("ARD_Pression").value),
+          "HeureChauffe": document.getElementById("ARD_HeureChauffe").value
+        },
+        "ARG": {
+          "Set": document.getElementById("ARG_set").value,
+          "Pression": parseFloat(document.getElementById("ARG_Pression").value),
+          "HeureChauffe": document.getElementById("ARG_HeureChauffe").value
+        }
+      };
+
+      let courses = JSON.parse(localStorage.getItem("courses") || "[]");
+      courses.push(course);
+      localStorage.setItem("courses", JSON.stringify(courses));
+      alert("Course enregistrée !");
+    }
+  </script>
+</body>
+</html>
